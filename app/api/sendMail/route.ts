@@ -1,10 +1,17 @@
 import { Resend } from "resend";
 import ResetPassword from "../../../emails/ResetPassword";
 
-const resend = new Resend("re_WvT4THCL_8cvgxufe2vWwYo8XavcBQvsS");
+function createResendClient(): Resend {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    throw new Error("RESEND_API_KEY is not set");
+  }
+  return new Resend(apiKey);
+}
 
 export async function POST(request: Request) {
   try {
+    const resend = createResendClient();
     const { receiver, resetCode, firstname } = await request.json();
 
     const data = await resend.emails.send({
